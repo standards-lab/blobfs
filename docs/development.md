@@ -7,9 +7,9 @@ check, currency, the SQL conventions, the tests, and the development stack. The
 ## Modules
 
 `GO_MODULES` in `mise.toml` lists the module directories, kept in sync with the `go.work`
-use-list: `.` is the base module, `postgres` the engine sub-module, and `example` the
-composition proof. `tidy` skips a directory without a `go.mod`; `check`, `currency`, and
-`upgrade` require one.
+use-list: `.` is the base module, `postgres` the engine sub-module, and `examples` the scenario
+module, whose `azureblob` scenario is the composition proof. `tidy` skips a directory without a
+`go.mod`; `check`, `currency`, and `upgrade` require one.
 
 ## The check
 

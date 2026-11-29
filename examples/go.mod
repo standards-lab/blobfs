@@ -1,4 +1,4 @@
-module github.com/standards-lab/blobfs/example
+module github.com/standards-lab/blobfs/examples
 
 go 1.27
 

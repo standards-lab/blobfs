@@ -13,7 +13,7 @@ for mod in $GO_MODULES; do
   cd "$root/$mod"
   for gate in $gates; do
     case $gate in
-      build) go build ./... ;;
+      build) go build -o /dev/null ./... ;;
       vet) go vet -tags integration ./... ;;
       gofmt)
         unformatted=$(gofmt -l .)

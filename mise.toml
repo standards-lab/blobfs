@@ -10,7 +10,7 @@ jq = "1.8.2"
 "aqua:google/go-containerregistry" = "0.22.1"
 
 [env]
-GO_MODULES = ". postgres example"
+GO_MODULES = ". postgres examples"
 BLOBFS_DSN = "postgres://app:app@127.0.0.1:{{ get_env(name='POSTGRES_PORT', default='5434') }}/app?sslmode=disable"
 BLOBFS_STORAGE_ENDPOINT = "http://127.0.0.1:{{ get_env(name='AZURITE_BLOB_PORT', default='10000') }}/devstoreaccount1"
 BLOBFS_STORAGE_ACCOUNT = "devstoreaccount1"
@@ -37,7 +37,7 @@ run = "cd postgres && go test -race -tags integration -count=1 ./..."
 
 [tasks.example]
 description = "Run the composition proof against the compose PostgreSQL and Azurite"
-run = "cd example && go run ."
+run = "cd examples && go run ./azureblob"
 
 [tasks."db:up"]
 description = "Build and start the compose PostgreSQL and Azurite and wait until they are healthy"
