@@ -2,7 +2,6 @@
 #MISE description="Run go mod tidy across all modules"
 set -e
 for mod in $GO_MODULES; do
-  [ -f "$mod/go.mod" ] || continue
   echo "==> tidy: $mod"
   (cd "$mod" && go mod tidy)
 done
