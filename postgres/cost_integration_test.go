@@ -295,7 +295,7 @@ func TestProtocolStepPlans(t *testing.T) {
 	deleting := insert("deleting.txt", "deleting")
 	dir := e.tree.Chain[3]
 	root := blobfs.RootID
-	empty, err := insertDirectory(e.ctx, e.db, &root, ptr("empty"))
+	empty, err := insertDirectory(e.ctx, e.db, &root, new("empty"))
 	if err != nil {
 		t.Fatalf("insert an empty directory: %v", err)
 	}

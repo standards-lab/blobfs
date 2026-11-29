@@ -8,19 +8,27 @@ check, currency, the SQL conventions, the tests, and the development stack. The
 
 `GO_MODULES` in `mise.toml` lists the module directories, kept in sync with the `go.work`
 use-list: `.` is the base module, `postgres` the engine sub-module, and `example` the
-composition proof. The maintenance tasks skip a directory without a `go.mod`; `check`,
-`currency`, and `upgrade` require one.
+composition proof. `tidy` skips a directory without a `go.mod`; `check`, `currency`, and
+`upgrade` require one.
 
 ## The check
 
 The check is read-only and deterministic, and stops at the first failure before its two context
-lints. It builds, vets, formats, fixes, tidies, tests, and lints each module with the workspace
-off, so each resolves its own pins. sqlint then runs with the workspace on: it resolves the modules
-`sqlint.toml` names with `go list -m`, which the base module reaches only through the committed
-`go.work`. `go list -m` does not download, so the check fetches the engine module first; the `lint`
-task does the same. Last, the check runs lint-context and lint-references, both of them even when
-the first fails, and fails if either does; a lint missing from PATH fails the check with a message
-naming `mise install`.
+lints. `mise-tasks/check` runs three step scripts in `scripts/check/`, in order. `go.sh` builds,
+vets, formats, fixes, tidies, tests, and lints each module with the workspace off, so each resolves
+its own pins; vet, fix, and lint take the `integration` build tag, so the integration tier is held
+to them too, while the test gate runs only the unit tier. Given gate names, `go.sh` runs only those
+gates. `sqlint.sh` then runs sqlint with the workspace on: it resolves the modules `sqlint.toml`
+names with `go list -m`, which the base module reaches only through the committed `go.work`.
+`go list -m` does not download, so the step fetches the engine module first. Last, `lints.sh` runs
+lint-context and lint-references, both of them even when the first fails, and fails if either
+does; a lint missing from PATH fails the check with a message naming `mise install`.
+
+The agent's tasks wrap the same scripts. `.claude/settings.json` sets `MISE_ENV=agent`, so mise
+also reads `mise.agent.toml`, which loads `.agent/mise-tasks/`: `check:go`, `check:sqlint`, and
+`check:lints` each run one step, and `test`, `vet`, and `lint` each pass their gate's name to
+`go.sh`. A person's `mise tasks` lists none of them, and CI runs `mise run check` without the
+profile. The agent keeps its state in `.agent/state/`, which git ignores.
 
 ## Currency
 

@@ -127,9 +127,8 @@ through [mise](https://mise.jdx.dev):
 mise run check         # build, vet, format, fix, tidy, test, and lint every module, then sqlint, lint-context, and lint-references; writes nothing
 mise run currency      # report tools, Go, requirements, action pins, and image tags behind their latest; writes nothing
 mise run upgrade       # move every trailing pin but a held one to its latest
-mise run test          # the unit tier, every module, nothing installed
-mise run lint          # golangci-lint over every module, then sqlint over the repository
-mise run build         # each module built with the workspace off, against its own pins
+mise run fmt           # format all Go source
+mise run tidy          # run go mod tidy in every module
 mise run db:up         # build and start the compose PostgreSQL and Azurite and wait until both are healthy
 mise run db:down       # stop the stack, keeping its data
 mise run db:reset      # stop the stack and drop its data
@@ -137,6 +136,12 @@ mise run integration   # the conformance suite and the engine's proofs against t
 mise run example       # the composition proof against the stack
 mise run acceptance    # run db:up, integration, and example, then db:reset whatever the result
 ```
+
+`mise run check` runs the step scripts in `scripts/check/`: `go.sh`, the Go gates in each module,
+then `sqlint.sh`, then `lints.sh`. Where `MISE_ENV=agent` is set, as `.claude/settings.json` sets
+it for the agent, mise also loads the agent profile, `mise.agent.toml`, which adds the tasks in
+`.agent/mise-tasks/`: `check:go`, `check:sqlint`, and `check:lints`, one per step, and `test`,
+`vet`, and `lint`, one gate each.
 
 `compose.yml` runs PostgreSQL on port 5434 and Azurite's blob service on port 10000;
 `POSTGRES_PORT` and `AZURITE_BLOB_PORT` move them. Each service builds from

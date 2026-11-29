@@ -103,7 +103,7 @@ func (p Plan) Has(s string) bool {
 // can check what an "Index Cond:" or a "Filter:" line holds.
 func (p Plan) Lines(s string) []string {
 	var out []string
-	for _, line := range strings.Split(p.Text, "\n") {
+	for line := range strings.SplitSeq(p.Text, "\n") {
 		if strings.Contains(line, s) {
 			out = append(out, strings.TrimSpace(line))
 		}

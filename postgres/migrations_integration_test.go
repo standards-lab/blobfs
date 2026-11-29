@@ -92,8 +92,6 @@ func TestMigrationsWithAConsumerSet(t *testing.T) {
 	up()
 }
 
-func ptr(s string) *string { return &s }
-
 func insertDirectory(ctx context.Context, db *sqlate.DB, parent, name *string) (string, error) {
 	id := blobfs.NewID()
 	_, err := db.ExecContext(ctx, "INSERT INTO blobfs_directory (id, parent_id, name) VALUES ($1, $2, $3)", id, parent, name)
@@ -112,7 +110,7 @@ func TestConstraints(t *testing.T) {
 	ctx := context.Background()
 	db := pgtest.Migrated(t, dbtest.Env, dbtest.Prefix, dbtest.Migrations(t)).Session()
 	root := blobfs.RootID
-	docs, err := insertDirectory(ctx, db, &root, ptr("docs"))
+	docs, err := insertDirectory(ctx, db, &root, new("docs"))
 	if err != nil {
 		t.Fatalf("insert docs: %v", err)
 	}
@@ -126,14 +124,14 @@ func TestConstraints(t *testing.T) {
 		class      error
 		constraint string
 	}{
-		{"SecondRoot", func() error { _, err := insertDirectory(ctx, db, nil, ptr("/")); return err }, sqlate.ErrUniqueViolation, blobfs.ConstraintUniqueDirectoryRoot},
+		{"SecondRoot", func() error { _, err := insertDirectory(ctx, db, nil, new("/")); return err }, sqlate.ErrUniqueViolation, blobfs.ConstraintUniqueDirectoryRoot},
 		{"RootReinserted", func() error {
 			_, err := db.ExecContext(ctx, "INSERT INTO blobfs_directory (id, name) VALUES ($1, '/')", blobfs.RootID)
 			return err
 		}, sqlate.ErrUniqueViolation, blobfs.ConstraintPrimaryKeyDirectory},
-		{"RootUnderAnotherName", func() error { _, err := insertDirectory(ctx, db, nil, ptr("root")); return err }, sqlate.ErrCheckViolation, "blobfs_cc_directory_root_name"},
-		{"NonRootNamedSlash", func() error { _, err := insertDirectory(ctx, db, &root, ptr("/")); return err }, sqlate.ErrCheckViolation, "blobfs_cc_directory_root_name"},
-		{"EmptyDirectoryName", func() error { _, err := insertDirectory(ctx, db, &root, ptr("")); return err }, sqlate.ErrCheckViolation, "blobfs_cc_directory_name"},
+		{"RootUnderAnotherName", func() error { _, err := insertDirectory(ctx, db, nil, new("root")); return err }, sqlate.ErrCheckViolation, "blobfs_cc_directory_root_name"},
+		{"NonRootNamedSlash", func() error { _, err := insertDirectory(ctx, db, &root, new("/")); return err }, sqlate.ErrCheckViolation, "blobfs_cc_directory_root_name"},
+		{"EmptyDirectoryName", func() error { _, err := insertDirectory(ctx, db, &root, new("")); return err }, sqlate.ErrCheckViolation, "blobfs_cc_directory_name"},
 		{"OwnParent", func() error {
 			_, err := db.ExecContext(ctx, "INSERT INTO blobfs_directory (id, parent_id, name) VALUES ($1, $1, 'self')", blobfs.NewID())
 			return err
@@ -142,8 +140,8 @@ func TestConstraints(t *testing.T) {
 			_, err := db.ExecContext(ctx, "INSERT INTO blobfs_directory (id, parent_id, name, status) VALUES ($1, $2, 'bogus', 'bogus')", blobfs.NewID(), root)
 			return err
 		}, sqlate.ErrCheckViolation, "blobfs_cc_directory_status"},
-		{"DirectoryNameTaken", func() error { _, err := insertDirectory(ctx, db, &root, ptr("docs")); return err }, sqlate.ErrUniqueViolation, blobfs.ConstraintUniqueDirectoryParentName},
-		{"MissingParent", func() error { _, err := insertDirectory(ctx, db, ptr(blobfs.NewID()), ptr("orphan")); return err }, sqlate.ErrForeignKeyViolation, blobfs.ConstraintForeignKeyDirectoryParent},
+		{"DirectoryNameTaken", func() error { _, err := insertDirectory(ctx, db, &root, new("docs")); return err }, sqlate.ErrUniqueViolation, blobfs.ConstraintUniqueDirectoryParentName},
+		{"MissingParent", func() error { _, err := insertDirectory(ctx, db, new(blobfs.NewID()), new("orphan")); return err }, sqlate.ErrForeignKeyViolation, blobfs.ConstraintForeignKeyDirectoryParent},
 		{"FileNameTaken", func() error { _, err := insertFile(ctx, db, docs, "a.txt", "pending"); return err }, sqlate.ErrUniqueViolation, blobfs.ConstraintUniqueFileDirectoryName},
 		{"DirectoryIDAndNameTaken", func() error {
 			_, err := db.ExecContext(ctx, "INSERT INTO blobfs_directory (id, parent_id, name) VALUES ($1, $2, 'docs')", docs, root)
@@ -176,10 +174,10 @@ func TestConstraints(t *testing.T) {
 	if _, err := insertDirectory(ctx, db, &root, nil); !errors.Is(err, sqlate.ErrNotNullViolation) {
 		t.Errorf("a directory with no name = %v, want ErrNotNullViolation", err)
 	}
-	if _, err := insertDirectory(ctx, db, &docs, ptr("docs")); err != nil {
+	if _, err := insertDirectory(ctx, db, &docs, new("docs")); err != nil {
 		t.Errorf("the same name under another parent: %v", err)
 	}
-	if _, err := insertDirectory(ctx, db, &docs, ptr("a.txt")); err != nil {
+	if _, err := insertDirectory(ctx, db, &docs, new("a.txt")); err != nil {
 		t.Errorf("a directory under a file's name: %v; the name spaces are separate", err)
 	}
 	if n := dbtest.Int(ctx, t, db, "SELECT count(*) FROM blobfs_directory WHERE parent_id IS NULL"); n != 1 {

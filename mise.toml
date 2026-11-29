@@ -19,39 +19,6 @@ BLOBFS_STORAGE_CONTAINER = "blobfs"
 HOLDS = '''
 '''
 
-[tasks.check]
-description = "Build, vet, format, fix, tidy, test, and lint every module, then sqlint the repository, then run lint-context and lint-references; writes nothing"
-run = '''
-set -eu
-export GOWORK=off
-for mod in $GO_MODULES; do
-  echo "check: $mod"
-  cd "$MISE_PROJECT_ROOT/$mod"
-  go build ./...
-  go vet ./...
-  unformatted=$(gofmt -l .)
-  if [ -n "$unformatted" ]; then echo "gofmt: unformatted files:"; echo "$unformatted"; exit 1; fi
-  go fix -diff ./...
-  go mod tidy -diff
-  go test -race ./...
-  golangci-lint run ./...
-done
-echo "check: sqlint"
-cd "$MISE_PROJECT_ROOT"
-env -u GOWORK go mod download github.com/standards-lab/sqlate/postgres
-env -u GOWORK go run github.com/standards-lab/sqlate/sqlint/cmd/sqlint .
-fail=0
-for lint in lint-context lint-references; do
-  if ! command -v "$lint" >/dev/null; then
-    echo "FAIL: $lint is not on PATH; run mise install" >&2
-    fail=1
-  elif ! "$lint"; then
-    fail=1
-  fi
-done
-exit "$fail"
-'''
-
 [tasks.currency]
 description = "Report every mise tool, Go version, requirement, action pin, image tag, and Dockerfile pin behind its latest, a held one with its reason; writes nothing"
 run = "scripts/currency.sh report"
@@ -60,69 +27,9 @@ run = "scripts/currency.sh report"
 description = "Bump the mise tools, then each module's go directive (to the current Go minor, with no toolchain line) and direct requirements, with a tidy, then the action pins, image tags, and Dockerfile pins, to their latest, but a held one; rewrites mise.toml, go.mod, go.sum, the workflows, the compose files, and the Dockerfiles"
 run = "scripts/currency.sh upgrade"
 
-[tasks.tidy]
-description = "Run go mod tidy across all modules"
-run = '''
-set -e
-for mod in $GO_MODULES; do
-  [ -f "$mod/go.mod" ] || continue
-  echo "==> tidy: $mod"
-  (cd "$mod" && go mod tidy)
-done
-'''
-
 [tasks.fmt]
 description = "Format all Go source"
 run = "gofmt -w ."
-
-[tasks.lint]
-description = "Run golangci-lint across all modules, then sqlint over the repository"
-run = '''
-set -e
-for mod in $GO_MODULES; do
-  [ -f "$mod/go.mod" ] || continue
-  echo "==> lint: $mod"
-  (cd "$mod" && golangci-lint run ./...)
-done
-if [ -f sqlint.toml ]; then
-  echo "==> sqlint"
-  go mod download github.com/standards-lab/sqlate/postgres
-  go run github.com/standards-lab/sqlate/sqlint/cmd/sqlint .
-fi
-'''
-
-[tasks.build]
-description = "Build each module with the workspace off, proving it resolves its own pins standalone"
-run = '''
-set -e
-for mod in $GO_MODULES; do
-  [ -f "$mod/go.mod" ] || continue
-  echo "==> build (GOWORK=off): $mod"
-  (cd "$mod" && GOWORK=off go build ./...)
-done
-'''
-
-[tasks.vet]
-description = "Run go vet across all modules"
-run = '''
-set -e
-for mod in $GO_MODULES; do
-  [ -f "$mod/go.mod" ] || continue
-  echo "==> vet: $mod"
-  (cd "$mod" && go vet ./...)
-done
-'''
-
-[tasks.test]
-description = "Run the unit tier across all modules"
-run = '''
-set -e
-for mod in $GO_MODULES; do
-  [ -f "$mod/go.mod" ] || continue
-  echo "==> test: $mod"
-  (cd "$mod" && go test -race ./...)
-done
-'''
 
 [tasks.integration]
 description = "Run the integration tier against the PostgreSQL named by BLOBFS_DSN"
@@ -131,16 +38,6 @@ run = "cd postgres && go test -race -tags integration -count=1 ./..."
 [tasks.example]
 description = "Run the composition proof against the compose PostgreSQL and Azurite"
 run = "cd example && go run ."
-
-[tasks.acceptance]
-description = "The one-shot proof: db:up, integration, example, then db:reset regardless of the result, printing the stack's log on failure"
-run = '''
-set -e
-trap 'rc=$?; [ $rc -eq 0 ] || docker compose logs; mise run db:reset; exit $rc' EXIT
-mise run db:up
-mise run integration
-mise run example
-'''
 
 [tasks."db:up"]
 description = "Build and start the compose PostgreSQL and Azurite and wait until they are healthy"
