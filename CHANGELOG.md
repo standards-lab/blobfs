@@ -18,8 +18,8 @@ the `postgres` sub-module keeps its own.
   under `MISE_ENV=agent`): one task per check step, and `test`, `vet`, and `lint`. A person's
   tasks are `check`, `currency`, `upgrade`, `fmt`, `tidy`, `integration`, `example`,
   `acceptance`, and the `db:` tasks; `build` is dropped.
-- `currency` and `upgrade` run `scripts/currency.sh`, the script go-ai and go-storage share, in
-  its `report` and `upgrade` modes; `upgrade` also moves the workflows' action pins, image tags,
+- `currency` and `upgrade` run `scripts/currency.sh`, the script go-ai, go-storage, and
+  go-messaging share, in its `report` and `upgrade` modes; `upgrade` also moves the workflows' action pins, image tags,
   and Dockerfile pins and skips a pin the `HOLDS` list in `mise.toml` names.
 - The `sqlate` requirement moves to v0.8.0.
 

@@ -126,7 +126,7 @@ through [mise](https://mise.jdx.dev):
 
 ```sh
 mise run check         # build, vet, format, fix, tidy, test, and lint every module, then sqlint, lint-context, and lint-references; writes nothing
-mise run currency      # report tools, Go, requirements, action pins, and image tags behind their latest; writes nothing
+mise run currency      # report tools, Go, requirements, action pins, image tags, and Dockerfile pins behind their latest, a held one with its reason; writes nothing
 mise run upgrade       # move every trailing pin but a held one to its latest
 mise run fmt           # format all Go source
 mise run tidy          # run go mod tidy in every module

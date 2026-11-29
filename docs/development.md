@@ -7,8 +7,8 @@ check, currency, the SQL conventions, the tests, and the development stack. The
 ## Modules
 
 `GO_MODULES` in `mise.toml` lists the module directories, kept in sync with the `go.work`
-use-list: `.` is the base module, `postgres` the engine sub-module, and `examples` the scenario
-module, whose `azureblob` scenario is the composition proof. Every task that walks the list
+use-list: `.` is the base module, `postgres` the engine sub-module, and `examples` the module of
+scenario examples, whose one scenario, `azureblob`, is the composition proof. Every task that walks the list
 requires a `go.mod` in each directory.
 
 ## The check
@@ -17,8 +17,10 @@ The check is read-only and deterministic, and stops at the first failure before 
 lints. `mise-tasks/check` runs three step scripts in `scripts/check/`, in order. `go.sh` builds,
 vets, formats, fixes, tidies, tests, and lints each module with the workspace off, so each resolves
 its own pins; vet, fix, and lint take the `integration` build tag, so the integration tier is held
-to them too, while the test gate runs only the unit tier. Given gate names, `go.sh` runs only those
-gates. `sqlint.sh` then runs sqlint with the workspace on: it resolves the modules `sqlint.toml`
+to them too, while the test gate runs only the unit tier. The build gate writes its output to
+`/dev/null`: in `examples`, `./...` matches one `main` package, and a plain `go build` would write
+its binary into the module, where the name `azureblob` is already the scenario's directory. Given
+gate names, `go.sh` runs only those gates. `sqlint.sh` then runs sqlint with the workspace on: it resolves the modules `sqlint.toml`
 names with `go list -m`, which the base module reaches only through the committed `go.work`.
 `go list -m` does not download, so the step fetches the engine module first. Last, `lints.sh` runs
 lint-context and lint-references, both of them even when the first fails, and fails if either
@@ -33,7 +35,7 @@ profile. The agent keeps its state in `.agent/state/`, which git ignores.
 ## Currency
 
 `mise run currency` and `mise run upgrade` run `scripts/currency.sh report` and `upgrade`, the
-script go-ai and go-storage share, byte-identical. Both scan the mise tools, each module's `go`
+script go-ai, go-storage, and go-messaging share, byte-identical. Both scan the mise tools, each module's `go`
 directive (against the current Go minor) and direct requirements, the workflows' action pins, the
 image lines of the compose files and workflows, and each compose Dockerfile's `FROM` tag.
 `report` prints one line for each pin that trails, reads the network, writes nothing, and exits 1
@@ -45,7 +47,7 @@ requirement; it moves with `go get` by hand.
 
 Each line of `mise.toml`'s `HOLDS` is `<item> <pin>: <reason>`, the item named as `report` names
 it. `report` shows a held pin with its reason and does not count it as trailing, and `upgrade`
-skips it. The hold names the pin it holds, so moving the pin ends the hold. The list is empty.
+skips it. The hold names the pin it holds, so moving the pin ends the hold.
 
 ## SQL conventions
 
