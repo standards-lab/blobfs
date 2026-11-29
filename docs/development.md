@@ -1,7 +1,7 @@
 # Development
 
 This page explains the reasoning behind the repository's configuration: the module list, the
-check, the SQL conventions, the tests, and the development stack. The
+check, currency, the SQL conventions, the tests, and the development stack. The
 [README](../README.md#development) lists the tasks.
 
 ## Modules
@@ -9,8 +9,7 @@ check, the SQL conventions, the tests, and the development stack. The
 `GO_MODULES` in `mise.toml` lists the module directories, kept in sync with the `go.work`
 use-list: `.` is the base module, `postgres` the engine sub-module, and `example` the
 composition proof. The maintenance tasks skip a directory without a `go.mod`; `check`,
-`currency`, and `upgrade` require one. `upgrade` sets each `go` directive to the current Go
-minor, with no `toolchain` line.
+`currency`, and `upgrade` require one.
 
 ## The check
 
@@ -22,6 +21,23 @@ off, so each resolves its own pins. sqlint then runs with the workspace on: it r
 task does the same. Last, the check runs lint-context and lint-references, both of them even when
 the first fails, and fails if either does; a lint missing from PATH fails the check with a message
 naming `mise install`.
+
+## Currency
+
+`mise run currency` and `mise run upgrade` run `scripts/currency.sh report` and `upgrade`, the
+script go-ai and go-storage share, byte-identical. Both scan the mise tools, each module's `go`
+directive (against the current Go minor) and direct requirements, the workflows' action pins, the
+image lines of the compose files and workflows, and each compose Dockerfile's `FROM` tag.
+`report` prints one line for each pin that trails, reads the network, writes nothing, and exits 1
+when any it lists is not held. `upgrade` moves every trailing pin but a held one: the mise pins
+first, so the modules then move under the Go just pinned; then each module's `go` directive, with
+no `toolchain` line, and its direct requirements, with a tidy; then the action pins, image tags,
+and Dockerfile pins. Neither scans a tool module, such as `postgres`'s sqlint, which is an indirect
+requirement; it moves with `go get` by hand.
+
+Each line of `mise.toml`'s `HOLDS` is `<item> <pin>: <reason>`, the item named as `report` names
+it. `report` shows a held pin with its reason and does not count it as trailing, and `upgrade`
+skips it. The hold names the pin it holds, so moving the pin ends the hold. The list is empty.
 
 ## SQL conventions
 

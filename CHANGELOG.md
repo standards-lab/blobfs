@@ -7,6 +7,10 @@ the `postgres` sub-module keeps its own.
 
 ## [Unreleased]
 
+### Changed
+
+- The `sqlate` requirement moves to v0.8.0.
+
 ## [v0.8.0] - 2026-11-12
 
 Configuration is one value, not variadic option functions or a long parameter list: every call
