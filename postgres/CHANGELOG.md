@@ -12,15 +12,6 @@ changelog covers this sub-module only; the base module keeps its own.
 - The package's tests, its integration tier and its `TestMain` among them, sit in
   `postgres/test/` as an external test package; `internal/dbtest` keeps its place. No exported API
   changes.
-- The repository's check runs as step scripts in `scripts/check/` (`go.sh`, `sqlint.sh`,
-  `lints.sh`), which `mise run check` runs in turn.
-- Agent tasks live in `.agent/mise-tasks/`, loaded only by the `agent` profile (`mise.agent.toml`,
-  under `MISE_ENV=agent`): one task per check step, and `test`, `vet`, and `lint`. A person's
-  tasks are `check`, `currency`, `upgrade`, `fmt`, `tidy`, `integration`, `example`,
-  `acceptance`, and the `db:` tasks; `build` is dropped.
-- `currency` and `upgrade` run `scripts/currency.sh`, the script go-ai and go-storage share, in
-  its `report` and `upgrade` modes; `upgrade` also moves the workflows' action pins, image tags,
-  and Dockerfile pins and skips a pin the `HOLDS` list in `mise.toml` names.
 - The `sqlate` requirement moves to v0.8.0 and the `sqlate/postgres` requirement to v0.9.0.
 
 ## [v0.6.1] - 2026-11-23
