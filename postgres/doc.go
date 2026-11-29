@@ -21,6 +21,6 @@
 // root package, and sqlate, and names no driver.
 //
 // A released migration file never changes in text or name; the
-// golden-hash test in this package pins each one. See "postgres: the
+// golden-hash test in postgres/test pins each one. See "postgres: the
 // PostgreSQL engine" and "The schema" in docs/features.md.
 package postgres

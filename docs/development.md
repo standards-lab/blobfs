@@ -67,6 +67,12 @@ PostgreSQL's, the only engine's; each migration holds a single statement.
 
 ## The tests
 
+Each package's tests sit in its `test/` directory as an external test package: the root
+package's in `test/`, `data`'s in `data/test/`, and `postgres`'s, its integration tier and its
+`TestMain` among them, in `postgres/test/`. The shared helpers keep their places: `data/datatest`,
+the conformance suite another module runs, and `postgres/internal/dbtest`, the integration tier's
+support.
+
 - **The unit tier's scripts.** The `data` package's unit tests run the store over a
   `sqltest` pool that answers each statement from a script, in order. A statement the script
   holds no response for fails the call, and `wantDone` fails a test that leaves a response
@@ -75,11 +81,11 @@ PostgreSQL's, the only engine's; each migration holds a single statement.
   runs after the last statement runs with the caller's context done.
 - **The name fixtures.** The two spellings of one name, composed and decomposed, are built from
   code points so that no editor can normalize the fixtures.
-- **The zone.** The `postgres` package's `TestMain` sets `time.Local` to Europe/London, with
+- **The zone.** The `postgres` tests' `TestMain` sets `time.Local` to Europe/London, with
   `time/tzdata` imported so the zone loads on a host without a zone database, so a `File` or
   `Directory` the store returned in `time.Local`, not `time.UTC`, fails the conformance suite's
   checks whatever zone the host runs in.
-- **The cost assertions.** `postgres/cost_integration_test.go` holds the plan-shape and cost
+- **The cost assertions.** `postgres/test/cost_integration_test.go` holds the plan-shape and cost
   regression assertions for the statements the store runs. Each test seeds a fixture in its own
   database, explains a statement as the store composes it with `EXPLAIN (ANALYZE, BUFFERS)`
   through `internal/dbtest`, and asserts a plan shape and a buffer bound, never a time. The
@@ -92,7 +98,7 @@ PostgreSQL's, the only engine's; each migration holds a single statement.
   fixture has enough rows that a lookup by primary key or by a unique constraint is the
   planner's choice over a sequential scan on both tables, and a tenth of its files are pending,
   so the stale partial index is not the cheapest path to a row by id.
-- **The released migrations.** `postgres/golden_test.go` pins every released migration as
+- **The released migrations.** `postgres/test/golden_test.go` pins every released migration as
   `Migrations` returns it: its name, the sha256 of its up and down texts without their `--|`
   header, which `Transactional` carries, and whether it runs in a transaction. A new migration
   adds a row; a changed row is a breaking change to the schema's version line. The pins start
