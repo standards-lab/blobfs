@@ -7,6 +7,23 @@ the `postgres` sub-module keeps its own.
 
 ## [Unreleased]
 
+### Changed
+
+- Each package's tests sit in its `test/` directory as an external test package
+  (`<pkg>/test/*_test.go`): the root package's in `test/`, `data`'s in `data/test/`. The
+  conformance suite `data/datatest` keeps its place. No exported API changes.
+- The repository's check runs as step scripts in `scripts/check/` (`go.sh`, `sqlint.sh`,
+  `lints.sh`), which `mise run check` runs in turn.
+- Agent tasks live in `.agent/mise-tasks/`, loaded only by the `agent` profile (`mise.agent.toml`,
+  under `MISE_ENV=agent`): one task per check step, and `test`, `vet`, and `lint`. A person's
+  tasks are `check`, `currency`, `upgrade`, `fmt`, `tidy`, `integration`, `example`,
+  `acceptance`, and the `db:` tasks; `build` is dropped.
+- `currency` and `upgrade` run `scripts/currency.sh`, the script go-ai, go-storage, and
+  go-messaging share, in its `report` and `upgrade` modes; `upgrade` also moves the workflows'
+  action pins, image tags, and Dockerfile pins and skips a pin the `HOLDS` list in `mise.toml`
+  names.
+- The `sqlate` requirement moves to v0.8.0.
+
 ## [v0.8.0] - 2026-11-12
 
 Configuration is one value, not variadic option functions or a long parameter list: every call

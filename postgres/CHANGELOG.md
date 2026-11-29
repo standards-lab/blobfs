@@ -7,6 +7,13 @@ changelog covers this sub-module only; the base module keeps its own.
 
 ## [Unreleased]
 
+### Changed
+
+- The package's tests, its integration tier and its `TestMain` among them, sit in
+  `postgres/test/` as an external test package; `internal/dbtest` keeps its place. No exported API
+  changes.
+- The `sqlate` requirement moves to v0.8.0 and the `sqlate/postgres` requirement to v0.9.0.
+
 ## [v0.6.1] - 2026-11-23
 
 ### Changed

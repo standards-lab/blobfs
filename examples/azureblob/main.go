@@ -1,4 +1,4 @@
-// Command example composes blobfs with a real object store: PostgreSQL
+// Command azureblob composes blobfs with a real object store: PostgreSQL
 // through sqlate for the metadata, Azure Blob Storage through go-storage's
 // azureblob provider for the bytes. It is the proof that the two libraries
 // compose through one small adapter, objectStore, with no change to either,

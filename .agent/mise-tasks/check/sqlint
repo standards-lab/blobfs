@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run the check's sqlint step, sqlint over the repository under the committed go.work"
+# Runs scripts/check/sqlint.sh, one step of the check.
+set -euo pipefail
+exec scripts/check/sqlint.sh "$@"

@@ -21,8 +21,8 @@ express.
   conformance suite `data/datatest` ([doc.go](../data/datatest/doc.go)).
 - **The PostgreSQL engine** (built): the `postgres` sub-module, its variant, native statements,
   migration set, and integration tier ([doc.go](../postgres/doc.go)).
-- **The example** (built): the `example` module, which composes the library with `go-storage`
-  ([main.go](../example/main.go)).
+- **The examples** (built): the `examples` module, whose `azureblob` scenario composes the library
+  with `go-storage` ([main.go](../examples/azureblob/main.go)).
 
 ## Notes
 

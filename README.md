@@ -8,8 +8,8 @@ and reaches the consumer's only through interfaces the consumer implements.
 package `data`, and its conformance suite `data/datatest`, over `sqlate` and `golang.org/x/text`
 alone. The PostgreSQL engine, with its native statements and the schema's migration set, is the
 `postgres` sub-module, `github.com/standards-lab/blobfs/postgres`, released on its own tags.
-`example` is a module of its own that composes the library with a real object store; it is never
-imported.
+`examples` is a module of its own whose scenario, `examples/azureblob`, composes the library with a
+real object store; it is never imported.
 
 ## The problem
 
@@ -115,28 +115,34 @@ Four conventions the library keeps are stricter than a reader might expect:
 - `postgres` (sub-module) is the PostgreSQL engine: `Engine`, whose variant takes an advisory
   tree lock, resolves a path in one statement, and holds a file without writing a row version,
   and `Migrations`, the schema's migration set.
-- `example` (module) composes the library with PostgreSQL and `go-storage`'s Azure Blob provider
-  through one adapter, and runs one file's whole life.
+- `examples` (module) holds the scenarios, one `main` package each: `examples/azureblob` composes
+  the library with PostgreSQL and `go-storage`'s Azure Blob provider through one adapter, and runs
+  one file's whole life.
 
 ## Development
 
-The repository is a Go workspace of three modules, `.`, `postgres`, and `example`. Tasks run
+The repository is a Go workspace of three modules, `.`, `postgres`, and `examples`. Tasks run
 through [mise](https://mise.jdx.dev):
 
 ```sh
 mise run check         # build, vet, format, fix, tidy, test, and lint every module, then sqlint, lint-context, and lint-references; writes nothing
-mise run currency      # report requirements, Go, tools, actions, and images behind their latest
-mise run upgrade       # upgrade every module's go directive and requirements, and the tools, to their latest
-mise run test          # the unit tier, every module, nothing installed
-mise run lint          # golangci-lint over every module, then sqlint over the repository
-mise run build         # each module built with the workspace off, against its own pins
+mise run currency      # report tools, Go, requirements, action pins, image tags, and Dockerfile pins behind their latest, a held one with its reason; writes nothing
+mise run upgrade       # move every trailing pin but a held one to its latest
+mise run fmt           # format all Go source
+mise run tidy          # run go mod tidy in every module
 mise run db:up         # build and start the compose PostgreSQL and Azurite and wait until both are healthy
 mise run db:down       # stop the stack, keeping its data
 mise run db:reset      # stop the stack and drop its data
 mise run integration   # the conformance suite and the engine's proofs against the stack
-mise run example       # the composition proof against the stack
+mise run example       # the composition proof, examples/azureblob, against the stack
 mise run acceptance    # run db:up, integration, and example, then db:reset whatever the result
 ```
+
+`mise run check` runs the step scripts in `scripts/check/`: `go.sh`, the Go gates in each module,
+then `sqlint.sh`, then `lints.sh`. Where `MISE_ENV=agent` is set, as `.claude/settings.json` sets
+it for the agent, mise also loads the agent profile, `mise.agent.toml`, which adds the tasks in
+`.agent/mise-tasks/`: `check:go`, `check:sqlint`, and `check:lints`, one per step, and `test`,
+`vet`, and `lint`, one gate each.
 
 `compose.yml` runs PostgreSQL on port 5434 and Azurite's blob service on port 10000;
 `POSTGRES_PORT` and `AZURITE_BLOB_PORT` move them. Each service builds from
