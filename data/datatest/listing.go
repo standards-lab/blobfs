@@ -191,9 +191,10 @@ func (s *suite) directoriesUnder(t *testing.T, mode listingMode, path, dir strin
 					if err != nil {
 						t.Fatalf("Directories.List: %v", err)
 					}
-					if n == 1 || len(c.Items) > 0 {
-						total = c.Total
+					if n > 1 && c.Total != total {
+						t.Errorf("/%s %s, like %q by %s, size %d: page %d reports total %d, earlier pages %d", path, mode.label, like, sort.label, size, n, c.Total, total)
 					}
+					total = c.Total
 					for _, d := range c.Items {
 						if d.IsRoot() {
 							t.Errorf("a listing holds the root")
@@ -224,12 +225,10 @@ func (s *suite) fileOffsetWalk(t *testing.T, dir string, req query.Directives, s
 		if len(c.Items) > size {
 			t.Fatalf("page %d of size %d holds %d rows", n, size, len(c.Items))
 		}
-		if n == 1 || len(c.Items) > 0 {
-			if n > 1 && c.Total != total {
-				t.Errorf("page %d of size %d reports total %d, earlier pages %d", n, size, c.Total, total)
-			}
-			total = c.Total
+		if n > 1 && c.Total != total {
+			t.Errorf("page %d of size %d reports total %d, earlier pages %d", n, size, c.Total, total)
 		}
+		total = c.Total
 		for _, f := range c.Items {
 			ids = append(ids, f.ID)
 		}
@@ -323,8 +322,8 @@ func (s *suite) emptyPages(t *testing.T) {
 		s.insertFile(t, dir.ID, "c", blobfs.StatusAvailable),
 	}
 	past, err := s.store.Files.List(s.ctx, s.db, dir.ID, listAll(), query.Page{Number: 3, Size: 5}, data.ListOptions{})
-	if err != nil || len(past.Items) != 0 || past.Total != query.NoTotal || past.More || past.Next != "" {
-		t.Errorf("a page past the last = %+v, %v; want no rows, NoTotal, no More", past, err)
+	if err != nil || len(past.Items) != 0 || past.Total != 3 || past.More || past.Next != "" {
+		t.Errorf("a page past the last = %+v, %v; want no rows, the whole listing's total 3, no More", past, err)
 	}
 	filtered, err := s.store.Files.List(s.ctx, s.db, dir.ID, query.Directives{Filters: []query.Filter{{Field: "name", Op: query.OpEq, Value: "none"}}}, firstPage(5), data.ListOptions{})
 	if err != nil || len(filtered.Items) != 0 || filtered.Total != 0 || filtered.More {
@@ -340,8 +339,8 @@ func (s *suite) emptyPages(t *testing.T) {
 	}
 	s.exec(t, "DELETE FROM blobfs_file WHERE id IN ("+s.db.Dialect().Placeholder(1)+", "+s.db.Dialect().Placeholder(2)+")", ids[1], ids[2])
 	gone, err := s.store.Files.Continue(s.ctx, s.db, dir.ID, listAll(), data.CursorPage{After: first.Next, Size: 1}, data.ListOptions{})
-	if err != nil || len(gone.Items) != 0 || gone.Total != query.NoTotal || gone.More || gone.Next != "" {
-		t.Errorf("an empty continued page = %+v, %v; want no rows, NoTotal, no More", gone, err)
+	if err != nil || len(gone.Items) != 0 || gone.Total != 1 || gone.More || gone.Next != "" {
+		t.Errorf("an empty continued page = %+v, %v; want no rows, the whole listing's total 1, no More", gone, err)
 	}
 }
 

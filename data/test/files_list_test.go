@@ -63,13 +63,14 @@ func TestListFiles(t *testing.T) {
 	if len(calls) != 2 {
 		t.Fatalf("ran %d pages, want one per call", len(calls))
 	}
-	wantClauses(t, "page", calls[0].SQL, countWindow, "q.status = CAST($2 AS text)", hideDeleting(3), "ORDER BY q.updated_at, q.name OFFSET")
+	wantClauses(t, "page", calls[0].SQL, countTotal, "q.status = CAST($2 AS text)", hideDeleting(3),
+		countedJoin, "q.status = CAST($2 AS text)", hideDeleting(3), "ORDER BY q.updated_at, q.name OFFSET", "ON TRUE")
 	if !slices.Equal(calls[0].Args, []any{parentID, "available", "deleting", 0, 3}) {
 		t.Errorf("page bound %v, want the directory, the filter, the hidden status, and the paging", calls[0].Args)
 	}
-	wantClauses(t, "continued page", calls[1].SQL, countWindow, "q.status = CAST($2 AS text)", hideDeleting(3),
+	wantClauses(t, "continued page", calls[1].SQL, countTotal, "q.status = CAST($2 AS text)", hideDeleting(3), countedJoin, "q.status = CAST($2 AS text)", hideDeleting(3),
 		"q.updated_at > CAST($4 AS timestamp with time zone) OR (q.updated_at = CAST($4 AS timestamp with time zone) AND q.name > CAST($5 AS text))",
-		"ORDER BY q.updated_at, q.name OFFSET")
+		"ORDER BY q.updated_at, q.name OFFSET", "ON TRUE")
 	if args := calls[1].Args; len(args) != 7 || args[0] != parentID || args[4] != "b" {
 		t.Errorf("continued page args = %v, want the directory, the filter, the keyed values past b, and the paging", args)
 	}
@@ -86,13 +87,13 @@ func TestListFilesEmptyPage(t *testing.T) {
 		t.Errorf("empty first page = %+v, want no items, no more, and a total of 0", empty)
 	}
 
-	s, db, _ = openStore(t, fallback, sqltest.WithTotal(filesIn(parentID), 0), listed())
+	s, db, _ = openStore(t, fallback, sqltest.WithTotal(filesIn(parentID), 2), listed())
 	past, err := s.Files.List(ctx, db, parentID, query.Directives{}, query.Page{Number: 2, Size: 2}, data.ListOptions{})
 	if err != nil {
 		t.Fatalf("List page 2: %v", err)
 	}
-	if len(past.Items) != 0 || past.More || past.Total != query.NoTotal {
-		t.Errorf("page past the end = %+v, want no items, no more, and NoTotal", past)
+	if len(past.Items) != 0 || past.More || past.Total != 2 {
+		t.Errorf("page past the end = %+v, want no items, no more, and the total of 2", past)
 	}
 }
 

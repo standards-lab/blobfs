@@ -212,7 +212,7 @@ func TestVerify(t *testing.T) {
 				case strings.HasPrefix(text, "SELECT q.id, q.parent_id, q.name,"),
 					strings.HasPrefix(text, "SELECT q.id, q.directory_id, q.name, q.status,"):
 					contracts++
-				case strings.Contains(text, "COUNT(*) OVER ()"):
+				case strings.Contains(text, "COUNT(*) AS sqlate_total"):
 					counted++
 				case strings.Contains(text, " WHERE (q.name > CAST($2 AS text)) ORDER BY q.name OFFSET"):
 					cursors++

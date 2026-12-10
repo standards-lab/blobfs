@@ -512,13 +512,13 @@ one row past the page's size.
   without it; without it, a row marked deleting after the cursor was issued is not on the pages
   past it. A cursor is a position in the order, not a bookmark on the directory: it does not
   record the directory's id.
-- **Total.** Under `query.TotalExact`, the zero value, the total is a window count in the page's
-  own statement, so it never disagrees with the page, and a continued page's total counts the
-  whole listing under the filters, not only the rows past the cursor. An empty first page
-  reports 0; an empty page after the first and an empty continued page report `query.NoTotal`.
-  Under `query.TotalNone` the read skips the count and reports `query.NoTotal`. The counted read
-  holds every filtered row before it pages, so a caller walking a large directory by cursor
-  passes `query.TotalNone` after its first page.
+- **Total.** Under `query.TotalExact`, the zero value, the total is a one-row count in the
+  page's own statement, with the page joined beside it, so it never disagrees with the page, and
+  a continued page's total counts the whole listing under the filters, not only the rows past the
+  cursor. An empty first page reports 0; an empty page after the first and an empty continued
+  page report the listing's total. Under `query.TotalNone` the read skips the count and reports
+  `query.NoTotal`, the only case that reports it. The count reads every filtered row, so a caller
+  walking a large directory by cursor passes `query.TotalNone` after its first page.
 - **Cost.** The status filter is a predicate over the rows the name index reaches, not an index
   condition, so a listing's cost is the directory's rows whether or not any is deleting.
 
@@ -794,7 +794,7 @@ The set ships no index on `blobfs_file (directory_id, created_at)`. The unique c
 the directory. With the index, a page sorted by creation time under `query.TotalNone`, first or
 continued by cursor on PostgreSQL's row-value keyset predicate, is an index read whose cost does
 not grow with the cursor's position. It buys nothing for a counted page, which reads every row
-of the directory for the window count regardless, and it costs storage and write time on every
+of the directory for the count regardless, and it costs storage and write time on every
 file row. A consumer that lists by creation time adds it in its own set:
 
 ```sql
