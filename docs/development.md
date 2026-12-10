@@ -35,15 +35,15 @@ profile. The agent keeps its state in `.agent/state/`, which git ignores.
 ## Currency
 
 `mise run currency` and `mise run upgrade` run `scripts/currency.sh report` and `upgrade`, the
-script go-ai, go-storage, and go-messaging share, byte-identical. Both scan the mise tools, each module's `go`
-directive (against the current Go minor) and direct requirements, the workflows' action pins, the
-image lines of the compose files and workflows, and each compose Dockerfile's `FROM` tag.
-`report` prints one line for each pin that trails, reads the network, writes nothing, and exits 1
-when any it lists is not held. `upgrade` moves every trailing pin but a held one: the mise pins
-first, so the modules then move under the Go just pinned; then each module's `go` directive, with
-no `toolchain` line, and its direct requirements, with a tidy; then the action pins, image tags,
-and Dockerfile pins. Neither scans a tool module, such as `postgres`'s sqlint, which is an indirect
-requirement; it moves with `go get` by hand.
+script sqlate and the other Go repositories share, byte-identical. Both scan the mise tools, each
+module's `go` directive (against the current Go minor), its `toolchain` line, its direct
+requirements, and the module of each `tool` line, such as `postgres`'s sqlint, the workflows'
+action pins, the image lines of the compose files and workflows, and each compose Dockerfile's
+`FROM` tag. `report` prints one line for each pin that trails, a `toolchain` line always among
+them, reads the network, writes nothing, and exits 1 when any it lists is not held. `upgrade`
+moves every trailing pin but a held one: the mise pins first, so the modules then move under the
+Go just pinned; then each module's `go` directive, with no `toolchain` line, and its direct and
+tool requirements, with a tidy; then the action pins, image tags, and Dockerfile pins.
 
 Each line of `mise.toml`'s `HOLDS` is `<item> <pin>: <reason>`, the item named as `report` names
 it. `report` shows a held pin with its reason and does not count it as trailing, and `upgrade`
