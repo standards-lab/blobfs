@@ -70,7 +70,10 @@ func hideDeleting(n int) string {
 	return "q.status <> CAST($" + strconv.Itoa(n) + " AS text)"
 }
 
-const countWindow = "COUNT(*) OVER ()"
+const (
+	countTotal  = "COUNT(*) AS sqlate_total"
+	countedJoin = "LEFT JOIN (SELECT q.*, 1 AS sqlate_row FROM"
+)
 
 func wantClauses(t *testing.T, what, sql string, clauses ...string) {
 	t.Helper()
@@ -121,13 +124,14 @@ func TestListDirectories(t *testing.T) {
 		t.Fatalf("ran %d pages, want one per call", len(calls))
 	}
 	for i, offset := range []int{0, 2} {
-		wantClauses(t, "page", calls[i].SQL, countWindow, "q.version >= CAST($2 AS bigint)", hideDeleting(3), "ORDER BY q.name OFFSET")
+		wantClauses(t, "page", calls[i].SQL, countTotal, "q.version >= CAST($2 AS bigint)", hideDeleting(3),
+			countedJoin, "q.version >= CAST($2 AS bigint)", hideDeleting(3), "ORDER BY q.name OFFSET", "ON TRUE")
 		if want := []any{parentID, 1, "deleting", offset, 3}; !slices.Equal(calls[i].Args, want) {
 			t.Errorf("page %d bound %v, want %v: one row past the page", i+1, calls[i].Args, want)
 		}
 	}
 	wantClauses(t, "TotalNone page", calls[2].SQL, hideDeleting(2), "ORDER BY q.name OFFSET")
-	if strings.Contains(calls[2].SQL, countWindow) || !slices.Equal(calls[2].Args, []any{parentID, "deleting", 0, 3}) {
+	if strings.Contains(calls[2].SQL, countTotal) || !slices.Equal(calls[2].Args, []any{parentID, "deleting", 0, 3}) {
 		t.Errorf("TotalNone page = %q %v, want the plain page with no count", calls[2].SQL, calls[2].Args)
 	}
 }
@@ -143,13 +147,13 @@ func TestListDirectoriesEmptyPage(t *testing.T) {
 		t.Errorf("empty first page = %+v, want no items, no more, and a total of 0", empty)
 	}
 
-	s, db, _ = openStore(t, fallback, sqltest.WithTotal(children(parentID), 0), listed())
+	s, db, _ = openStore(t, fallback, sqltest.WithTotal(children(parentID), 2), listed())
 	past, err := s.Directories.List(ctx, db, parentID, query.Directives{}, query.Page{Number: 2, Size: 2}, data.ListOptions{})
 	if err != nil {
 		t.Fatalf("List page 2: %v", err)
 	}
-	if len(past.Items) != 0 || past.More || past.Total != query.NoTotal {
-		t.Errorf("page past the end = %+v, want no items, no more, and NoTotal", past)
+	if len(past.Items) != 0 || past.More || past.Total != 2 {
+		t.Errorf("page past the end = %+v, want no items, no more, and the total of 2", past)
 	}
 }
 
@@ -189,7 +193,7 @@ func TestContinueDirectories(t *testing.T) {
 		t.Errorf("continued page = %v total %d more %v, want [c d] of 5 with a cursor of its own", got, next.Total, next.More)
 	}
 	calls := pages(t, rec)
-	wantClauses(t, "continued page", calls[1].SQL, countWindow, hideDeleting(2), "q.name > CAST($3 AS text)", "ORDER BY q.name OFFSET")
+	wantClauses(t, "continued page", calls[1].SQL, countTotal, hideDeleting(2), countedJoin, hideDeleting(2), "q.name > CAST($3 AS text)", "ORDER BY q.name OFFSET", "ON TRUE")
 	if !slices.Equal(calls[1].Args, []any{parentID, "deleting", "b", 0, 3}) {
 		t.Errorf("continued page bound %v, want the page past b", calls[1].Args)
 	}
@@ -368,7 +372,7 @@ func TestListDirectoriesDeleting(t *testing.T) {
 	if len(calls) != 2 || strings.Contains(calls[0].SQL, "q.status") || !slices.Equal(calls[0].Args, []any{parentID, 0, 3}) {
 		t.Fatalf("with IncludeDeleting ran %v, want the page with no status predicate alone, then its continuation", calls)
 	}
-	wantClauses(t, "page with IncludeDeleting", calls[0].SQL, countWindow, "ORDER BY q.name OFFSET")
+	wantClauses(t, "page with IncludeDeleting", calls[0].SQL, countTotal, countedJoin, "ORDER BY q.name OFFSET", "ON TRUE")
 	for _, c := range []struct {
 		name  string
 		after query.Cursor

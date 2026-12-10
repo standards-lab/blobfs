@@ -107,8 +107,9 @@ full.
   total.
 - **Cursor** (sqlate): an opaque position in a listing's order that `Continue` reads the next
   page from. Only a sort in one direction over fields that are never null issues one.
-- **Counted total**: the total a listing reports, a window count in the page's own statement, so
-  it never disagrees with the page. An empty page after the first carries none.
+- **Counted total**: the total a listing reports, a one-row count joined beside the page in the
+  page's own statement, so it never disagrees with the page. An empty page reports it too; only a
+  request that declines the count reports `query.NoTotal`.
 - **Returning command** (sqlate): a standard-tier command that names the read of its changed
   row: a create, a complete, a move, or a delete's first step.
 - **Single-statement form** (sqlate): a returning command run as one statement with

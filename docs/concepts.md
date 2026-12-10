@@ -256,12 +256,13 @@ only when more rows remain and its sort can be continued: the sort runs in one d
 names no nullable field. A cursor is opaque and is refused if edited or presented to another
 listing, another sort, or other filters.
 
-The total is counted in the page's own statement, a window count over the filtered rows, so it
-never disagrees with the page. An empty first page reports 0. An empty page after the first, and
-an empty continued page, carry no count and report `query.NoTotal`, since no row carries it and
-a second statement could contradict the page. The count reads every filtered row before it
-pages, so a caller walking a large directory by cursor reads the total once and passes
-`query.TotalNone` after, which lets the read stop early along the index.
+The total is counted in the page's own statement, a one-row count over the filtered rows with
+the page joined beside it, so it never disagrees with the page. Every page reports the total, an
+empty one included: an empty first page reports 0, and an empty page after the first or an empty
+continued page reports the listing's total. A listing reports `query.NoTotal` only when the
+request declined the count. The page reads along the index and stops at its end, but the count
+reads every filtered row, so a caller walking a large directory by cursor reads the total once
+and passes `query.TotalNone` after.
 
 ## Deleting a branch
 

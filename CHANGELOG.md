@@ -7,8 +7,21 @@ the `postgres` sub-module keeps its own.
 
 ## [Unreleased]
 
+## [v0.9.0] - 2026-12-10
+
+A counted listing reports its total on every page, an empty one included, under sqlate v0.9.0.
+
 ### Changed
 
+- **Breaking:** under `query.TotalExact`, a page past the last and an empty continued page report
+  the listing's total, where they reported `query.NoTotal`. `query.NoTotal` means only that the
+  request declined the count with `query.TotalNone`. The conformance suite `data/datatest`
+  expects the same of every engine: the total on those empty pages, and the same total on every
+  page of a walk. The page's statement joins the page beside a one-row `COUNT(*)` over the
+  filtered rows by `LEFT JOIN ... ON TRUE`, in place of `COUNT(*) OVER ()`. The page reads along
+  the order's index under its limit; the count still reads every filtered row. No exported API
+  changes.
+- The `sqlate` requirement is v0.9.0, and `golang.org/x/text` is v0.45.0.
 - Each package's tests sit in its `test/` directory as an external test package
   (`<pkg>/test/*_test.go`): the root package's in `test/`, `data`'s in `data/test/`. The
   conformance suite `data/datatest` keeps its place. No exported API changes.
@@ -18,11 +31,11 @@ the `postgres` sub-module keeps its own.
   under `MISE_ENV=agent`): one task per check step, and `test`, `vet`, and `lint`. A person's
   tasks are `check`, `currency`, `upgrade`, `fmt`, `tidy`, `integration`, `example`,
   `acceptance`, and the `db:` tasks; `build` is dropped.
-- `currency` and `upgrade` run `scripts/currency.sh`, the script go-ai, go-storage, and
-  go-messaging share, in its `report` and `upgrade` modes; `upgrade` also moves the workflows'
+- `currency` and `upgrade` run `scripts/currency.sh`, the script sqlate and the other Go
+  repositories share, in its `report` and `upgrade` modes. It reports each module's `toolchain`
+  line and Go tool modules beside its direct requirements; `upgrade` also moves the workflows'
   action pins, image tags, and Dockerfile pins and skips a pin the `HOLDS` list in `mise.toml`
   names.
-- The `sqlate` requirement moves to v0.8.0.
 
 ## [v0.8.0] - 2026-11-12
 
@@ -515,7 +528,8 @@ library never calls.
 - `data/datatest`, the conformance suite: `Run` checks a store over any engine against the
   baseline on a live database, the hold's refusals and interleavings with a delete included.
 
-[Unreleased]: https://github.com/standards-lab/blobfs/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/standards-lab/blobfs/compare/v0.9.0...HEAD
+[v0.9.0]: https://github.com/standards-lab/blobfs/releases/tag/v0.9.0
 [v0.8.0]: https://github.com/standards-lab/blobfs/releases/tag/v0.8.0
 [v0.7.0]: https://github.com/standards-lab/blobfs/releases/tag/v0.7.0
 [v0.6.0]: https://github.com/standards-lab/blobfs/releases/tag/v0.6.0
