@@ -9,8 +9,7 @@ the `postgres` sub-module keeps its own.
 
 ## [v0.9.0] - 2026-12-10
 
-A counted listing reports its total on every page, an empty one included, since sqlate v0.9.0
-counts with a one-row count joined beside the page in place of a window count.
+A counted listing reports its total on every page, an empty one included, under sqlate v0.9.0.
 
 ### Changed
 
@@ -18,10 +17,10 @@ counts with a one-row count joined beside the page in place of a window count.
   the listing's total, where they reported `query.NoTotal`. `query.NoTotal` means only that the
   request declined the count with `query.TotalNone`. The conformance suite `data/datatest`
   expects the same of every engine: the total on those empty pages, and the same total on every
-  page of a walk. The page's statement is a one-row `COUNT(*)` over the filtered rows with the
-  page joined beside it by `LEFT JOIN ... ON TRUE`, in place of `COUNT(*) OVER ()`; the page
-  reads along the order's index under its limit, and the count still reads every filtered row.
-  No exported API changes.
+  page of a walk. The page's statement joins the page beside a one-row `COUNT(*)` over the
+  filtered rows by `LEFT JOIN ... ON TRUE`, in place of `COUNT(*) OVER ()`. The page reads along
+  the order's index under its limit; the count still reads every filtered row. No exported API
+  changes.
 - The `sqlate` requirement is v0.9.0, and `golang.org/x/text` is v0.45.0.
 - Each package's tests sit in its `test/` directory as an external test package
   (`<pkg>/test/*_test.go`): the root package's in `test/`, `data`'s in `data/test/`. The

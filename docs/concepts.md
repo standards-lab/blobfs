@@ -257,11 +257,12 @@ names no nullable field. A cursor is opaque and is refused if edited or presente
 listing, another sort, or other filters.
 
 The total is counted in the page's own statement, a one-row count over the filtered rows with
-the page joined beside it, so it never disagrees with the page. An empty first page reports 0,
-and an empty page after the first, and an empty continued page, report the listing's total too.
-A listing reports `query.NoTotal` only when the request declined the count. The page reads along
-the index and stops at its end, but the count reads every filtered row, so a caller walking a
-large directory by cursor reads the total once and passes `query.TotalNone` after.
+the page joined beside it, so it never disagrees with the page. Every page reports the total, an
+empty one included: an empty first page reports 0, and an empty page after the first or an empty
+continued page reports the listing's total. A listing reports `query.NoTotal` only when the
+request declined the count. The page reads along the index and stops at its end, but the count
+reads every filtered row, so a caller walking a large directory by cursor reads the total once
+and passes `query.TotalNone` after.
 
 ## Deleting a branch
 

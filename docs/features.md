@@ -513,12 +513,12 @@ one row past the page's size.
   past it. A cursor is a position in the order, not a bookmark on the directory: it does not
   record the directory's id.
 - **Total.** Under `query.TotalExact`, the zero value, the total is a one-row count in the
-  page's own statement, with the page joined beside it, so it never disagrees with the page, and
-  a continued page's total counts the whole listing under the filters, not only the rows past the
+  page's own statement, with the page joined beside it, so it never disagrees with the page. A
+  continued page's total counts the whole listing under the filters, not only the rows past the
   cursor. An empty first page reports 0; an empty page after the first and an empty continued
-  page report the listing's total. Under `query.TotalNone` the read skips the count and reports
-  `query.NoTotal`, the only case that reports it. The count reads every filtered row, so a caller
-  walking a large directory by cursor passes `query.TotalNone` after its first page.
+  page report the listing's total. Only under `query.TotalNone` does the read skip the count and
+  report `query.NoTotal`. The count reads every filtered row, so a caller walking a large
+  directory by cursor passes `query.TotalNone` after its first page.
 - **Cost.** The status filter is a predicate over the rows the name index reaches, not an index
   condition, so a listing's cost is the directory's rows whether or not any is deleting.
 
