@@ -7,12 +7,27 @@ changelog covers this sub-module only; the base module keeps its own.
 
 ## [Unreleased]
 
+## [v0.7.0] - 2026-12-10
+
 ### Changed
 
+- **Breaking:** The `blobfs` requirement is v0.9.0, whose conformance suite it runs. Under
+  `query.TotalExact`, a page past the last and an empty continued page report the listing's
+  total, where they reported `query.NoTotal`, and the suite expects the same total on every page
+  of a walk. The base module's v0.9.0 entry describes the change.
+- **Breaking:** The `sqlate` requirement is v0.9.0, whose counted page joins the page beside a
+  one-row `COUNT(*)` over the filtered rows in place of `COUNT(*) OVER ()`, and reports the total
+  on an empty page. It reserves `sqlate_row` beside `sqlate_total`. sqlate's changelog migrates
+  each change.
+- **Breaking:** The `sqlate/postgres` requirement is v0.10.0, whose counted pages run sqlate
+  v0.9.0's counted statement; the dialect's own API is unchanged.
+- The `sqlate/sqlint` tool requirement is v0.5.1, and `golang.org/x/text` is v0.45.0.
+- The plan test expects the counted page to read the name index under a limit beside one
+  aggregate count, with no window; the uncounted pages still carry no window.
 - The package's tests, its integration tier and its `TestMain` among them, sit in
   `postgres/test/` as an external test package; `internal/dbtest` keeps its place. No exported API
   changes.
-- The `sqlate` requirement moves to v0.8.0 and the `sqlate/postgres` requirement to v0.9.0.
+- The engine's migrations and statements are unchanged.
 
 ## [v0.6.1] - 2026-11-23
 
@@ -156,7 +171,8 @@ The first release of the PostgreSQL engine.
 
 Requires `github.com/standards-lab/blobfs v0.1.0` and `github.com/standards-lab/sqlate v0.4.0`.
 
-[Unreleased]: https://github.com/standards-lab/blobfs/compare/postgres/v0.6.1...HEAD
+[Unreleased]: https://github.com/standards-lab/blobfs/compare/postgres/v0.7.0...HEAD
+[v0.7.0]: https://github.com/standards-lab/blobfs/releases/tag/postgres/v0.7.0
 [v0.6.1]: https://github.com/standards-lab/blobfs/releases/tag/postgres/v0.6.1
 [v0.6.0]: https://github.com/standards-lab/blobfs/releases/tag/postgres/v0.6.0
 [v0.5.0]: https://github.com/standards-lab/blobfs/releases/tag/postgres/v0.5.0

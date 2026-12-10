@@ -162,15 +162,20 @@ func TestListingPlans(t *testing.T) {
 	if table <= exactBound {
 		t.Fatalf("the fixture is too small: the table has %d pages, within the bound %d", table, exactBound)
 	}
+	aggregates := len(counted.Lines("Aggregate  ("))
 	switch {
-	case counted.Has("Seq Scan"), counted.Has("SubPlan"), counted.Has("InitPlan"), !counted.Has("WindowAgg"):
-		t.Errorf("the counted page is not one index-backed read under a WindowAgg:\n%s", counted.Text)
-	case counted.HeapScans("blobfs_file") != 1:
-		t.Errorf("the counted page reads blobfs_file %d times, want once:\n%s", counted.HeapScans("blobfs_file"), counted.Text)
+	case counted.Has("Seq Scan"), counted.Has("SubPlan"), counted.Has("InitPlan"), counted.Has("WindowAgg"):
+		t.Errorf("the counted page has a sequential scan, a subplan, or a window:\n%s", counted.Text)
+	case !limitOver(counted, "Index Scan using blobfs_uq_file_directory_name on blobfs_file"):
+		t.Errorf("the counted page is not an index scan on the name index under a limit:\n%s", counted.Text)
+	case aggregates != 1:
+		t.Errorf("the counted page has %d aggregates, want one count:\n%s", aggregates, counted.Text)
+	case counted.HeapScans("blobfs_file") != 2:
+		t.Errorf("the counted page reads blobfs_file %d times, want twice, the count and the page:\n%s", counted.HeapScans("blobfs_file"), counted.Text)
 	case counted.Buffers > exactBound:
 		t.Errorf("the counted page reads %d buffers, more than %d:\n%s", counted.Buffers, exactBound, counted.Text)
 	case counted.Buffers <= bound:
-		t.Errorf("the counted page reads %d buffers, within the uncounted bound %d; the window did not read the directory", counted.Buffers, bound)
+		t.Errorf("the counted page reads %d buffers, within the uncounted bound %d; the count did not read the directory", counted.Buffers, bound)
 	}
 }
 
@@ -361,6 +366,24 @@ func bindArgs(t *testing.T, st query.Statement, args query.Args) []any {
 		out = append(out, v)
 	}
 	return out
+}
+
+func limitOver(p dbtest.Plan, scan string) bool {
+	lines := strings.Split(p.Text, "\n")
+	for i, line := range lines {
+		if !strings.Contains(line, "Limit  (") {
+			continue
+		}
+		for _, next := range lines[i+1:] {
+			if strings.Contains(next, "->") {
+				if strings.Contains(next, scan) {
+					return true
+				}
+				break
+			}
+		}
+	}
+	return false
 }
 
 func indexCondHas(p dbtest.Plan, s string) bool {
